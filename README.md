@@ -1,5 +1,10 @@
 # Python Slot Machine
 
+![Python Tests](https://github.com/Egonition/python-slot-machine/actions/workflows/tests.yml/badge.svg)
+![Python](https://img.shields.io/badge/Python-3.11%2B-blue)
+![GUI](https://img.shields.io/badge/GUI-Tkinter-green)
+![Testing](https://img.shields.io/badge/Testing-unittest-orange)
+
 An interactive desktop slot machine simulation developed using Python and Tkinter as part of my Web and Software Development coursework at Lakeshore College in 2025.
 
 The project was revisited in 2026 to improve code quality, data persistence, error handling, and application reliability.
@@ -197,6 +202,17 @@ tests/
 └── test_machine.py
 ```
 
+### Continuous Integration
+
+GitHub Actions automatically executes the unit tests whenever
+changes are pushed to the main branch or a pull request is opened.
+
+The workflow tests the application using Python 3.11, 3.12,
+and 3.13 in a Linux environment.
+
+This helps identify regressions and dependency compatibility
+issues before changes are integrated into the project.
+
 ## Learning Outcomes
 
 Through developing and maintaining this project, I gained practical experience with:
@@ -214,6 +230,9 @@ Through developing and maintaining this project, I gained practical experience w
 - Modular application architecture
 - Automated unit testing
 - Mocking dependencies
+- Continuous integration (CI)
+- GitHub Actions
+- Automated cross-version compatibility testing
 
 ## Future Improvements
 
