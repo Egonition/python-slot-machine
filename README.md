@@ -113,6 +113,10 @@ python-slot-machine/
 ├── docs/
 │   └── screenshots/
 │       └── slot-machine.png
+├── tests/
+│   └──__init__.py
+│   └──test_reel.py
+│   └──test_machine.py
 ├── gui.py
 ├── machine.py
 ├── main.py
@@ -161,6 +165,38 @@ The original academic project was revisited in 2026 to implement the following i
 - Improved application shutdown behavior
 - Improved code readability and documentation
 
+## Automated Testing
+
+The project includes 25 automated unit tests written using Python's built-in `unittest` framework.
+
+The tests cover:
+
+- Reel initialization and randomized symbol selection
+- Credit management
+- Winning payouts
+- Insufficient credit handling
+- Game reset functionality
+- Encryption key generation and reuse
+- Save and load functionality
+- Corrupted and invalid saved data handling
+
+Tests use temporary directories and mocked dependencies to prevent modifications to actual saved game data and eliminate the need for audio playback or a graphical interface.
+
+### Run All Tests
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+### Test Structure
+
+```text
+tests/
+├── __init__.py
+├── test_reel.py
+└── test_machine.py
+```
+
 ## Learning Outcomes
 
 Through developing and maintaining this project, I gained practical experience with:
@@ -176,10 +212,11 @@ Through developing and maintaining this project, I gained practical experience w
 - Code refactoring
 - Software maintenance
 - Modular application architecture
+- Automated unit testing
+- Mocking dependencies
 
 ## Future Improvements
 
-- Add automated unit tests
 - Add configurable audio settings
 - Add additional game statistics
 - Improve interface accessibility
