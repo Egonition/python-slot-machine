@@ -241,6 +241,15 @@ Through developing and maintaining this project, I gained practical experience w
 - Improve interface accessibility
 - Package the application as a standalone executable
 
+## Media Assets
+
+The application uses AI-generated artwork and procedurally
+generated music and sound effects created specifically
+for this project.
+
+See [ASSETS.md](ASSETS.md) for additional information
+regarding asset provenance.
+
 ## Author
 
 **Brandon Rehme**
