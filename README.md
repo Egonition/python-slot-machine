@@ -2,7 +2,7 @@
 
 An interactive desktop slot machine simulation developed using Python and Tkinter as part of my Web and Software Development coursework at Lakeshore College in 2025.
 
-The application demonstrates object-oriented programming, graphical user interface development, event-driven programming, multithreading, and encrypted data persistence.
+The project was revisited in 2026 to improve code quality, data persistence, error handling, and application reliability.
 
 ## Features
 
@@ -13,8 +13,11 @@ The application demonstrates object-oriented programming, graphical user interfa
 - Symbol-based payout system
 - Background music and sound effects
 - Encrypted game-state persistence
+- Automatic saving and loading
 - Game reset functionality
 - Dynamic button state management
+- Graceful handling of audio failures
+- Saved game data validation
 
 This application is an educational simulation and does not involve real money or financial transactions.
 
@@ -30,8 +33,7 @@ This application is an educational simulation and does not involve real money or
 | Tkinter | Graphical user interface |
 | Pygame | Music and sound effects |
 | Cryptography | Game-state encryption |
-| Threading | Background audio processing |
-| Hashlib | Encryption key derivation |
+| Pathlib | File and directory management |
 
 ## Installation and Setup
 
@@ -81,15 +83,22 @@ python -m pip install -r requirements.txt
 python main.py
 ```
 
-Run the application from the project root directory so the image and audio assets can be located correctly.
-
 ## How to Play
 
-1. Start the application.
+1. Start the application with 10 virtual credits on a new game.
 2. Click the Spin button to spin the reels.
-3. Each spin uses virtual credits.
-4. Match symbols to receive a payout.
+3. Each spin costs one virtual credit.
+4. Match all three symbols to receive a payout.
 5. Continue playing until you run out of credits or reset the game.
+
+### Payouts
+
+| Symbol | Credit Reward |
+|---|---:|
+| Diamond | 50 |
+| Bell | 20 |
+| Lemon | 10 |
+| Cherry | 5 |
 
 ## Project Structure
 
@@ -124,31 +133,57 @@ python-slot-machine/
 
 ## Data Persistence
 
-The application saves virtual credits and previous reel results to a local `savegame.dat` file using Fernet encryption.
+The application automatically saves virtual credits and reel results using Fernet encryption.
 
-The encryption key is derived from the operating system username. This implementation was created for educational purposes and is not intended to protect sensitive information in a production environment.
+Two local files are generated:
+
+- `savegame.dat` - Encrypted game state
+- `savegame.key` - Randomly generated encryption key
+
+Saved data is validated before loading. Temporary file replacement is used to reduce the risk of save file corruption.
+
+Both files are excluded from version control.
+
+This encryption implementation is intended for educational purposes and is not designed to protect sensitive production data.
+
+## Project Improvements
+
+The original academic project was revisited in 2026 to implement the following improvements:
+
+- Replaced predictable encryption keys with randomly generated keys
+- Improved game reset functionality
+- Added saved game data validation
+- Improved save file reliability
+- Removed unnecessary audio threads
+- Improved asset path handling
+- Added graceful audio error handling
+- Removed duplicate image loading
+- Improved application shutdown behavior
+- Improved code readability and documentation
 
 ## Learning Outcomes
 
-Through this project, I gained practical experience with:
+Through developing and maintaining this project, I gained practical experience with:
 
-- Object-oriented programming and class design
+- Object-oriented programming
 - Desktop application development
 - Event-driven programming
-- Multithreading and background audio processing
+- Graphical user interface development
+- Multimedia integration
 - File handling and data persistence
-- Encryption and hashing
+- Data encryption and validation
 - Exception handling
+- Code refactoring
+- Software maintenance
 - Modular application architecture
 
 ## Future Improvements
 
-- Improve encryption key management
-- Improve game reset and save-state handling
-- Improve cross-platform compatibility
-- Improve asset path handling
 - Add automated unit tests
 - Add configurable audio settings
+- Add additional game statistics
+- Improve interface accessibility
+- Package the application as a standalone executable
 
 ## Author
 
