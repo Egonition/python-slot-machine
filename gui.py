@@ -1,134 +1,181 @@
-import tkinter as tk
-from machine import SlotMachine
-import os
 import random
+import tkinter as tk
+
+from machine import SlotMachine, ASSETS_DIR
 
 class SlotGUI:
+    """Manages the graphical interface and player interactions."""
+
     def __init__(self, root):
         self.root = root
         self.root.title("Slot Machine")
-        self.slot_machine = SlotMachine()
 
-        # Main frame that holds the slot machine
+        self.slot_machine = SlotMachine()
+        self.is_spinning = False
+
         self.center_frame = tk.Frame(root)
         self.center_frame.pack(expand=True)
 
-        # Define the symbols for the slot machine
         self.symbol_images = {
-            '🍒': tk.PhotoImage(file=os.path.join("assets", "cherry.png")),
-            '🍋': tk.PhotoImage(file=os.path.join("assets", "lemon.png")),
-            '🔔': tk.PhotoImage(file=os.path.join("assets", "bell.png")),
-            '💎': tk.PhotoImage(file=os.path.join("assets", "diamond.png")),
+            symbol: tk.PhotoImage(
+                file=str(ASSETS_DIR / filename)
+            )
+            for symbol, filename in self.slot_machine.symbols.items()
         }
 
-        # Labels for each reel symbol
         self.reel_labels = []
-        for symbol in self.slot_machine.last_spin:
-            emoji_symbol = self.slot_machine.symbol_emojis[symbol]
-            label = tk.Label(self.center_frame, image=self.symbol_images[emoji_symbol], width=125, height=125, 
-                             relief="solid", borderwidth=2, highlightthickness=2)
+
+        for index, symbol in enumerate(self.slot_machine.last_spin):
+            label = tk.Label(
+                self.center_frame,
+                image=self.symbol_images[symbol],
+                width=125,
+                height=125,
+                relief="solid",
+                borderwidth=2,
+                highlightthickness=2,
+            )
+
+            label.grid(row=0, column=index, padx=10)
             self.reel_labels.append(label)
 
-        for i, label in enumerate(self.reel_labels):
-            label.grid(row=0, column=i, padx=10)
+        self.spin_button = tk.Button(
+            self.center_frame,
+            text="Spin",
+            command=self.spin,
+            bg="green",
+            fg="white",
+            font=("Arial", 14, "bold"),
+            relief="raised",
+            width=12,
+            height=2,
+        )
 
-        # Spin button
-        self.spin_button = tk.Button(self.center_frame, text="Spin", command=self.spin, 
-                                     bg="green", fg="white", font=("Arial", 14, "bold"), relief="raised", width=12, height=2)
         self.spin_button.grid(row=1, column=2, pady=10)
 
-        # Reset button
-        self.reset_button = tk.Button(self.center_frame, text="Reset", command=self.reset_game, 
-                                       bg="red", fg="white", font=("Arial", 14, "bold"), relief="raised", width=12, height=2)
+        self.reset_button = tk.Button(
+            self.center_frame,
+            text="Reset",
+            command=self.reset_game,
+            bg="red",
+            fg="white",
+            font=("Arial", 14, "bold"),
+            relief="raised",
+            width=12,
+            height=2,
+        )
+
         self.reset_button.grid(row=1, column=0, pady=10)
 
-        # Message label
-        self.message = tk.Label(self.center_frame, text="", font=('Comic Sans MS', 16, 'italic'), width=20)
+        self.message = tk.Label(
+            self.center_frame,
+            text="",
+            font=("Comic Sans MS", 16, "italic"),
+            width=20,
+        )
+
         self.message.grid(row=2, column=0, columnspan=3)
 
-        # Credits label
-        self.credits_label = tk.Label(self.center_frame, text=f"Credits: {self.slot_machine.get_credits()}", font=("Arial", 12, "bold"), width=20)
+        self.credits_label = tk.Label(
+            self.center_frame,
+            text=f"Credits: {self.slot_machine.get_credits()}",
+            font=("Arial", 12, "bold"),
+            width=20,
+        )
+
         self.credits_label.grid(row=3, column=0, columnspan=3)
 
         self.update_spin_button()
-    
+
+        self.root.protocol("WM_DELETE_WINDOW", self.close_game)
+
+    def update_reels(self, symbols):
+        """Update the displayed reel images."""
+        for label, symbol in zip(self.reel_labels, symbols):
+            label.config(image=self.symbol_images[symbol])
+
+    def update_credits(self):
+        """Refresh the displayed credit amount."""
+        self.credits_label.config(
+            text=f"Credits: {self.slot_machine.get_credits()}"
+        )
+
     def animate_spin(self, steps=45, delay=80):
-        """
-        Animates the reels by changes the images for a set number of steps.
-        """
-        
+        """Animate the reels before displaying the final result."""
+
         def spin_step(count):
-            # Change reel symbols randomly during the animation
-            for i, label in enumerate(self.reel_labels):
-                symbol = random.choice(list(self.symbol_images.keys()))
-                label.config(image=self.symbol_images[symbol])
-            if count < steps:
-                self.root.after(delay, lambda: spin_step(count + 1))
-            else:
-                # After the animation ends, show the result of the spin
+            if count >= steps:
                 self.perform_spin()
-        
-        # Start the animation
+                return
+
+            for label in self.reel_labels:
+                symbol = random.choice(
+                    list(self.symbol_images.keys())
+                )
+
+                label.config(image=self.symbol_images[symbol])
+
+            self.root.after(
+                delay,
+                lambda: spin_step(count + 1)
+            )
+
         spin_step(0)
-    
+
     def spin(self):
-        """
-        Triggered when the Spin button is clicked.
-        Disables the Spin and Reset buttons if credits are avilable and starts the spin animation.
-        """
+        """Start a spin when credits are available."""
+        if self.is_spinning:
+            return
+
         if self.slot_machine.get_credits() <= 0:
             self.message.config(text="No more credits!")
             return
-        
+
+        self.is_spinning = True
+
         self.spin_button.config(state="disabled")
         self.reset_button.config(state="disabled")
+        self.message.config(text="")
 
+        self.slot_machine.play_sound("spin_sound.wav")
         self.animate_spin()
 
-        # Play spin sound effect
-        self.slot_machine.play_sound('spin_sound.wav')
-
     def perform_spin(self):
-        """
-        Performs the actual spin by calling the SlotMachine's spin method.
-        Updates the reel labels with the symbols and displays the result message.
-        """
-        result, msg = self.slot_machine.spin()
+        """Complete the spin and update the interface."""
+        result, message = self.slot_machine.spin()
+
         if result:
-            # Update reel labels with the result of the spin
-            for i, symbol in enumerate(result):
-                emoji_symbol = self.slot_machine.symbol_emojis[symbol]
-                self.reel_labels[i].config(image=self.symbol_images[emoji_symbol])
+            self.update_reels(result)
 
-        # Display the result message
-        self.message.config(text=msg)
+        self.message.config(text=message)
+        self.update_credits()
 
-        # Update the credits display
-        self.credits_label.config(text=f"Credits: {self.slot_machine.get_credits()}")
-
-        # Re-enable Spin and Reset buttons after spin
-        self.spin_button.config(state="normal")
+        self.is_spinning = False
         self.reset_button.config(state="normal")
-
-        # Update Spin button based on current credits
         self.update_spin_button()
-    
+
     def update_spin_button(self):
-        """
-        Enables or disables the Spin button based on available credits.
-        If there are no credits left, the Spin button is disabled.
-        """
-        if self.slot_machine.get_credits() <= 0:
+        """Enable spinning only when credits are available."""
+        if self.is_spinning or self.slot_machine.get_credits() <= 0:
             self.spin_button.config(state="disabled")
         else:
             self.spin_button.config(state="normal")
 
     def reset_game(self):
-        """
-        Resets the game by creating a new instance of SlotMachine with initial credits.
-        It also updates the UI to reflect the reset state.
-        """
-        self.slot_machine = SlotMachine(starting_credits=10, load_saved=False) # Reset the game
-        self.message.config(text="") # Clear the message
-        self.credits_label.config(text=f"Credits: {self.slot_machine.get_credits()}") # Reset the credits display
-        self.update_spin_button() # Update the Spin button
+        """Reset the game and refresh the interface."""
+        if self.is_spinning:
+            return
+
+        symbols = self.slot_machine.reset_game()
+
+        self.update_reels(symbols)
+        self.update_credits()
+
+        self.message.config(text="Game reset!")
+        self.update_spin_button()
+
+    def close_game(self):
+        """Save progress and release resources before closing."""
+        self.slot_machine.save_game()
+        self.slot_machine.shutdown()
+        self.root.destroy()

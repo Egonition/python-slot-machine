@@ -35,3 +35,8 @@ Thumbs.db
 
 # Logs
 *.log
+
+# Application save data
+savegame.dat
+savegame.key
+savegame.tmp
